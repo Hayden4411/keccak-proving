@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi row shared-FDD exact frontier: 13 nodes minimum, spectrum 13/14/15, extremal orders classified (formal)",
+  "claim": "For one Keccak chi row y_i = x_i xor ((not x_{i+1}) and x_{i+2}) (indices mod 5), consider shared functional decision diagrams (FDDs): nodes labelled by one input variable carrying a 32-bit truth-table mask, with Davio/XOR decomposition f = f0 xor x_v*(f0 xor f1), children the cofactor f0 and the difference f0 xor f1, terminals the constant masks, one common variable order for all five outputs. The canonical shared FDD size is classified exactly over all 120 variable orders: it is always 13, 14 or 15 nonterminal nodes; it equals 13 iff the order starts with a descending adjacent pair (second variable = first - 1 mod 5) and ends with an ascending adjacent pair (last = fourth + 1 mod 5), i.e. exactly 10 extremal orders. Every valid shared FDD for a given order has at least the canonical size for that order (each canonical node must occur, by the label-forcing argument: a canonical function depending on v and independent of all earlier variables can only be labelled v), and 13 is attained by an explicit 13-node diagram at order 0,4,1,2,3. Hence the exact shared-FDD frontier of the chi row is 13 nonterminal nodes, with extremal orders exactly the 10 classified above. For comparison the shared-OBDD (Shannon decomposition) minimum is 17, so XOR decomposition saves exactly 4 nodes at the frontier.",
+  "novelty": "New decision-diagram family for this track: functional decision diagrams (Davio/XOR decomposition), the diagram model behind Reed-Muller/XOR-AND synthesis. Swept 2026-12-14: 426 credited research-branch slugs, bricks index (370 keccak bricks), 665 open PR titles, and merged-PR search (fdd 0, zbdd 0, decision-diagram only the OBDD PR #822) contain no FDD result. This is not a parameter slice: it is the complete order spectrum {13,14,15} with an iff classification of the 10 extremal orders, a matching lower bound against arbitrary valid shared FDDs (not only the canonical construction), and explicit attainment.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #822, exact shared-OBDD complexity of one Keccak chi row (17 nodes)",
+      "relationship": "Nearest neighbour: Shannon-decomposition OBDD, minimum 17 over all orders. FDD uses Davio/XOR decomposition (children f0 and f0 xor f1 instead of f0 and f1), a different diagram model with different node functions, different spectrum {13,14,15}, different extremal orders, and a frontier 4 nodes lower; neither result implies the other."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #962, exact OBDD width dichotomy of a Keccak-f[1600] round output bit",
+      "relationship": "Single output bit of a full round, width (not shared node count), Shannon decomposition. Here: all five chi-row outputs shared, node count, XOR decomposition."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-layer-exact-and-bijective and PR #1273 threshold-gate frontier",
+      "relationship": "Gate-count models (AND gates, threshold gates) with affine combinations free. FDD node count is a decision-diagram size measure; no gate model here counts Davio nodes or classifies variable orders."
+    },
+    {
+      "reference": "FIPS 202 Keccak-f[1600] chi step definition",
+      "relationship": "Source of the chi row function classified here; no decision-diagram bound is stated there."
+    }
+  ],
+  "research_direction": "Keccak chi decision-diagram complexity: exact shared-FDD (Davio/XOR decomposition) frontier and variable-order classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step whose row is classified here.",
+        "priority_evidence": "Chi step formula as in FIPS 202 Section 3.2.5; track objective covers Keccak-f[1600] circuit and representation bounds, and decision-diagram size is a standard representation cost for the chi layer."
+      }
+    ],
+    "discovery_basis": "FDDs (Davio decomposition) are the standard diagram model for XOR-rich functions and are absent from this track's credited, bricks, open and merged records (swept 2026-12-14), while the Shannon/OBDD analogue is present at 17 nodes. Computing the canonical FDD size over all 120 orders gave a clean three-value spectrum {13,14,15} with a simple iff characterization of extremal orders, and the label-forcing argument lifts the canonical count to a lower bound against arbitrary valid shared FDDs, giving a complete frontier classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-shared-fdd-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 core only (imports []): extract artifact source, run lean --trust=0; exit code 0 and #print axioms Fdd.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4Eb7bebD057b0a39Ea075C05Bd9F9e4472cC198",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the shared-FDD model (mask/cofactor/difference formalization), the canonical-size spectrum and extremal-order classification over all 120 orders, the label-forcing lower bound against arbitrary valid shared FDDs, the explicit 13-node attainment, and verified locally with exact axioms."
+  },
+  "limitations": "Single five-bit chi row with one common variable order for all five outputs; terminals are not counted and complemented edges are not allowed. It does not bound FDD size for the full 320-row layer under a global order, multi-round Keccak-f[1600], or diagram variants with complemented edges."
+}
