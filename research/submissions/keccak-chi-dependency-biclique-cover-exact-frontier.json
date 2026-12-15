@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak chi dependency biclique-cover exact frontier: five per row, 5n for n rows (formal)",
+  "claim": "For the pinned EthLib Keccak chi layer EthLib.Cryptography.Hash.Keccak.chi on State, the root statement first identifies the truth-table mask chiMask x pointwise with the upstream output: for every state A, row y, bit position z, column x and assignment index u<32 whose five bits are the upstream row bits A[i,y,z] (read through State.bit/bitIndex), bit u of chiMask x equals (chi A)[x,y,z]. Second, it classifies the semantic dependencies of one chi row y_j = x_j xor ((not x_{j+1}) and x_{j+2}) (indices mod 5): output column j depends on input column i (flipping only input bit i of some row assignment flips output bit j) iff i is j, j+1 or j+2. Third, for the n-row dependency graph (inputs and outputs (r,i), r<n, i<5; edge (r,i)-(r,j) iff i-j in {0,1,2} mod 5), the biclique cover number -- equivalently the Boolean rank of the dependency adjacency matrix -- is exactly 5n. Five cyclic K_{2,2} blocks per row (inputs {k,k+1}, outputs {k-1,k}) attain 5n, covering offset-0 and offset-1 edges at block k=j and offset-2 edges at block k=j+1. No cover is smaller: the 5n diagonal dependency edges (r,i)-(r,i) form a fooling set, since a biclique containing two of them would force both column offsets d and -d into {0,1,2} mod 5 (impossible for d nonzero) or an edge between distinct rows, so each biclique covers at most one diagonal edge and any cover has at least 5n blocks. In particular the full 320-row Keccak chi layer dependency graph has biclique cover number exactly 1600.",
+  "novelty": "New structural family for this track: biclique cover / Boolean rank of the chi dependency graph. Swept 2026-12-15: 439 credited research-branch slugs, bricks index (177 keccak-proving bricks, generated 2026-12-11), 764 open and 514 merged PR titles; biclique, boolean-rank, rectangle-cover and fooling are absent from all three gates. This is not a parameter slice or gate-count variant: it is the exact cover number for every row count n with a matching fooling-set lower bound against arbitrary biclique covers and explicit cyclic K_{2,2} attainment, on top of the semantic dependency classification of the pinned EthLib chi row (root statement first conjunct identifies chiMask pointwise with upstream chi via State.bit/bitIndex).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1062, Keccak chi layer rectangle cover across the even/odd cut is exactly 9^n (nondeterministic communication frontier)",
+      "relationship": "Nearest neighbour: rectangle covering of a communication matrix across a fixed input cut, exponential in n. Here the matrix is the dependency adjacency matrix itself (inputs versus outputs), the cover number is exactly 5n, and the lower bound is a diagonal fooling set; neither result implies the other."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #822 (shared OBDD, 17 nodes), PR #1446/#1747 (shared FDD), PR #1273 (threshold gates)",
+      "relationship": "Decision-diagram and gate-count size measures for the chi row. Biclique cover counts complete bipartite blocks of the dependency graph, a different representation cost with a different frontier (5 per row) and no variable order or gate basis."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1002, Keccak theta linear layer exact 11-regular dependency",
+      "relationship": "Dependency regularity of the theta layer. Here the object is the chi layer dependency graph and its biclique cover number, not a degree/regularity count."
+    },
+    {
+      "reference": "FIPS 202 Keccak-f[1600] chi step definition",
+      "relationship": "Source of the chi row function whose dependency graph is classified here; no biclique-cover bound is stated there."
+    }
+  ],
+  "research_direction": "Keccak chi dependency-graph complexity: exact biclique cover number (Boolean rank) of the n-row chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step whose dependency graph is classified here.",
+        "priority_evidence": "Chi step formula as in FIPS 202 Section 3.2.5; track objective covers Keccak-f[1600] circuit and representation bounds, and biclique cover (Boolean rank) is a standard representation cost for a dependency/adjacency matrix."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Biclique_cover",
+        "title": "Biclique cover",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Defines biclique cover number and its equivalence with Boolean rank of the adjacency matrix.",
+        "priority_evidence": "Standard definition: minimum number of complete bipartite subgraphs needed to cover all edges of a bipartite graph."
+      }
+    ],
+    "discovery_basis": "Biclique cover / Boolean rank is absent from this track credited, bricks, open and merged records (swept 2026-12-15), while rectangle covering across a communication cut and decision-diagram sizes are present. The chi dependency graph is circulant with offsets {0,1,2}; its diagonal edges pairwise conflict in any biclique (offsets d and -d cannot both lie in {0,1,2} mod 5), giving a 5n fooling-set lower bound, and five cyclic K_{2,2} blocks per row attain it, so the frontier is exact for all n."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-dependency-biclique-cover-exact-frontier.json",
+    "reproduce": "Extract artifact source, prepend the bundle imports (EthLib.Cryptography.Hash.Keccak.State plus Mathlib Fintype.Card/Fintype.Prod/FinCases/Choose/IntervalCases), run lake env lean --trust=0 in the pinned EthLib tree; exit code 0 and #print axioms Bic.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4Eb7bebD057b0a39Ea075C05Bd9F9e4472cC198",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the semantic-dependency formalization of the EthLib chi row, the n-row dependency graph and biclique-cover model, the cyclic K_{2,2} attainment, the diagonal fooling-set lower bound against arbitrary covers, and verified locally with exact axioms."
+  },
+  "limitations": "Covers may reuse edges (biclique cover, not edge partition; the partition number is not formalized here). The graph is the chi dependency graph only: theta/rho/pi/iota dependencies and multi-round dependency graphs are not bounded here."
+}
